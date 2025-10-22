@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sister - Your Period Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            --secondary-gradient: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            --background: #FFF5F5;
+            --text-dark: #2D3436;
+            --text-medium: #666;
+            --text-light: #999;
+            --white: #FFFFFF;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--background);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-logo {
+            font-size: 60px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loading-text {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 20px;
+            letter-spacing: 1px;
+        }
+
+        .loading-subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 420px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .app-header {
+            background: var(--primary-gradient);
+            padding: 20px;
+            color: white;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(255,107,107,0.3);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .app-logo {
+            font-size: 28px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .app-title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .app-tagline {
+            font-size: 12px;
+            opacity: 0.95;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        /* Period Alert Card */
+        .period-alert {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .period-alert::before {
+            content: "✨";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 20px;
+            animation: sparkle 2s infinite;
+        }
+
+        .period-alert::after {
+            content: "🌸";
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 20px;
+            animation: sparkle 2s infinite 1s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .countdown-label {
+            font-size: 16px;
+            color: var(--text-medium);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .countdown-days {
+            font-size: 52px;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+            line-height: 1;
+        }
+
+        .expected-date {
+            font-size: 14px;
+            color: var(--text-light);
+            margin: 10px 0;
+        }
+
+        .prepare-btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prepare-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+        }
+
+        .prepare-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Calendar Section */
+        .calendar-section {
+            background: white;
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            animation: slideUp 0.5s ease 0.1s both;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cal-nav-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--background);
+            border-radius: 12px;
+            color: #FF6B6B;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cal-nav-btn:hover {
+            background: #FF6B6B;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .cal-day-header {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light);
+            padding: 8px 0;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .cal-day:hover {
+            transform: scale(1.15);
+            z-index: 10;
+        }
+
+        .cal-day.today {
+            background: var(--secondary-gradient);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+        }
+
+        .cal-day.period {
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 700;
+        }
+
+        .cal-day.ovulation {
+            background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%);
+            color: white;
+        }
+
+        .cal-day.fertile {
+            background: #FFF0F0;
+            border: 2px solid #FF6B6B;
+            color: #FF6B6B;
+            font-weight: 600;
+        }
+
+        .cal-day.selected {
+            box-shadow: 0 0 0 3px #667EEA;
+            transform: scale(1.2);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            animation: slideUp 0.5s ease 0.2s both;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+
+        .action-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .action-label {
+            font-size: 13px;
+            color: var(--text-medium);
+            font-weight: 600;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1000;
+            overflow-y: auto;
+            animation: slideInRight 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .screen-header {
+            padding: 20px;
+            background: var(--secondary-gradient);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .screen-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .screen-header p {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .back-btn {
+            background: white;
+            color: #667EEA;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .screen-content {
+            padding: 20px;
+        }
+
+        /* Water Tracker */
+        .water-tracker {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .water-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .water-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .water-glass {
+            aspect-ratio: 1;
+            background: #E3F2FD;
+            border: 3px solid #2196F3;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .water-glass::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: #2196F3;
+            transition: height 0.5s ease;
+            z-index: 1;
+        }
+
+        .water-glass.filled::after {
+            height: 100%;
+        }
+
+        .water-glass.filled {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(33,150,243,0.3);
+        }
+
+        .water-glass span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .water-progress {
+            text-align: center;
+            padding: 15px;
+            background: var(--background);
+            border-radius: 15px;
+        }
+
+        .water-progress strong {
+            color: #2196F3;
+            font-size: 18px;
+        }
+
+        .water-message {
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-top: 5px;
+        }
+
+        /* Care Cards */
+        .care-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .care-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+        }
+
+        .care-card.hydrate {
+            background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+        }
+
+        .care-card.food {
+            background: linear-gradient(135deg, #FFF3E0 0%, #FFECB3 100%);
+        }
+
+        .care-card.cramps {
+            background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
+        }
+
+        .care-card.rest {
+            background: linear-gradient(135deg, #EDE7F6 0%, #D1C4E9 100%);
+        }
+
+        .care-icon {
+            font-size: 36px;
+        }
+
+        .care-info {
+            flex: 1;
+        }
+
+        .care-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .care-desc {
+            font-size: 13px;
+            color: var(--text-medium);
+            line-height: 1.4;
+        }
+
+        /* Pad Timer */
+        .timer-card {
+            background: var(--secondary-gradient);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 25px rgba(102,126,234,0.3);
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .timer-info {
+            font-size: 14px;
+            opacity: 0.95;
+            margin-bottom: 20px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .timer-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .timer-btn.start {
+            background: white;
+            color: #667EEA;
+        }
+
+        .timer-btn.stop {
+            background: #FF6B6B;
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Activity Planner */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .activity-option {
+            background: linear-gradient(135deg, #F093FB 0%, #F5576C 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 3px solid transparent;
+        }
+
+        .activity-option:hover {
+            transform: translateY(-3px);
+        }
+
+        .activity-option.selected {
+            border-color: #667EEA;
+            box-shadow: 0 6px 20px rgba(102,126,234,0.3);
+            transform: scale(1.05);
+        }
+
+        .activity-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .activity-label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Packing List */
+        .packing-list {
+            background: linear-gradient(135deg, #FFEAA7 0%, #FDCB6E 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .packing-list.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .packing-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+        }
+
+        .packing-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .packing-item:hover {
+            transform: translateX(5px);
+        }
+
+        .packing-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .packing-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        /* Flashcards */
+        .flashcard-container {
+            padding: 40px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            position: relative;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 350px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard:hover {
+            transform: rotateY(5deg) translateY(-5px);
+        }
+
+        .card-emoji {
+            font-size: 72px;
+            margin-bottom: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .card-message {
+            font-size: 15px;
+            color: var(--text-medium);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            font-size: 13px;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .card-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--background);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-medium);
+            font-weight: 600;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-gradient);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 500;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 5px;
+        }
+
+        .nav-item:hover {
+            transform: scale(1.1);
+        }
+
+        .nav-item.active .nav-icon {
+            color: #FF6B6B;
+        }
+
+        .nav-item.active .nav-label {
+            color: #FF6B6B;
+        }
+
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .nav-label {
+            font-size: 11px;
+            color: var(--text-light);
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            left: 20px;
+            max-width: 380px;
+            margin: 0 auto;
+            background: var(--secondary-gradient);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.2);
+            transform: translateY(-200%);
+            transition: transform 0.4s ease;
+            z-index: 5000;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+        }
+
+        .notification-title {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .notification-message {
+            font-size: 13px;
+            opacity: 0.95;
+        }
+
+        .close-notification {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 420px) {
+            .app-container {
+                max-width: 100%;
+                box-shadow: none;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .slide-up {
+            animation: slideUp 0.5s ease;
+        }
+
+        /* Education Section */
+        .myth-card {
+            background: linear-gradient(135deg, #FFEAA7 0%, #FDCB6E 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .myth-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .myth-content {
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .myth-label {
+            font-weight: 700;
+            color: #E74C3C;
+        }
+
+        .truth-label {
+            font-weight: 700;
+            color: #27AE60;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">👭</div>
+        <div class="loading-text">Sister</div>
+        <div class="loading-subtitle">Your caring period companion</div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <span class="app-logo">👭</span>
+                <h1 class="app-title">Sister</h1>
+            </div>
+            <p class="app-tagline">Your caring period companion</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Period Alert -->
+            <div class="period-alert">
+                <div class="countdown-label">Your period starts in</div>
+                <div class="countdown-days" id="countdownDays">3 days</div>
+                <div class="expected-date">Expected: <span id="expectedDate">December 20</span></div>
+                <button class="prepare-btn" onclick="showPrepChecklist()">
+                    <span>🎒</span>
+                    <span>Get Prepared!</span>
+                </button>
+            </div>
+
+            <!-- Calendar -->
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <div class="calendar-title">
+                        <span>📅</span>
+                        <span id="currentMonth">December 2024</span>
+                    </div>
+                    <div class="calendar-nav">
+                        <button class="cal-nav-btn" onclick="previousMonth()">‹</button>
+                        <button class="cal-nav-btn" onclick="nextMonth()">›</button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Calendar will be generated here -->
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="openSelfCare()">
+                    <div class="action-icon">🌺</div>
+                    <div class="action-label">Self-Care Tips</div>
+                </div>
+                <div class="action-card" onclick="openReminders()">
+                    <div class="action-icon">⏰</div>
+                    <div class="action-label">Smart Reminders</div>
+                </div>
+                <div class="action-card" onclick="openCheerUp()">
+                    <div class="action-icon">💪</div>
+                    <div class="action-label">Cheer Me Up!</div>
+                </div>
+                <div class="action-card" onclick="openEducation()">
+                    <div class="action-icon">📚</div>
+                    <div class="action-label">Learn & Grow</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Self-Care Screen -->
+        <div class="screen" id="selfCareScreen">
+            <div class="screen-header">
+                <h2>🌸 Self-Care Zone</h2>
+                <p>Take care of yourself during your period</p>
+                <button class="back-btn" onclick="closeScreen('selfCareScreen')">← Back</button>
+            </div>
+            <div class="screen-content">
+                <!-- Water Tracker -->
+                <div class="water-tracker">
+                    <div class="water-title">
+                        <span>💧</span>
+                        <span>Daily Water Tracker</span>
+                    </div>
+                    <div class="water-grid" id="waterGrid">
+                        <!-- Water glasses will be generated -->
+                    </div>
+                    <div class="water-progress">
+                        <strong id="waterCount">0/8 glasses</strong>
+                        <div class="water-message" id="waterMessage">Stay hydrated to reduce cramps!</div>
+                    </div>
+                </div>
+
+                <!-- Care Cards -->
+                <div class="care-card hydrate" onclick="showTip('hydration')">
+                    <div class="care-icon">💧</div>
+                    <div class="care-info">
+                        <div class="care-title">Stay Hydrated</div>
+                        <div class="care-desc">Drink 8-10 glasses of water daily</div>
+                    </div>
+                </div>
+
+                <div class="care-card food" onclick="showTip('food')">
+                    <div class="care-icon">🍫</div>
+                    <div class="care-info">
+                        <div class="care-title">Period-Safe Foods</div>
+                        <div class="care-desc">Dark chocolate, bananas, and nuts help</div>
+                    </div>
+                </div>
+
+                <div class="care-card cramps" onclick="showTip('cramps')">
+                    <div class="care-icon">🔥</div>
+                    <div class="care-info">
+                        <div class="care-title">Relieve Cramps</div>
+                        <div class="care-desc">Try warm compress and gentle yoga</div>
+                    </div>
+                </div>
+
+                <div class="care-card rest" onclick="showTip('rest')">
+                    <div class="care-icon">😴</div>
+                    <div class="care-info">
+                        <div class="care-title">Rest & Relax</div>
+                        <div class="care-desc">Get 8+ hours of sleep</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reminders Screen -->
+        <div class="screen" id="remindersScreen">
+            <div class="screen-header">
+                <h2>⏰ Smart Reminders</h2>
+                <p>Never forget your period essentials</p>
+                <button class="back-btn" onclick="closeScreen('remindersScreen')">← Back</button>
+            </div>
+            <div class="screen-content">
+                <!-- Pad Timer -->
+                <div class="timer-card">
+                    <h3>🩸 Pad Change Timer</h3>
+                    <div class="timer-display" id="padTimer">03:00:00</div>
+                    <p class="timer-info">Change your pad every 3-4 hours for hygiene</p>
+                    <div class="timer-controls">
+                        <button class="timer-btn start" onclick="startPadTimer()">Start Timer</button>
+                        <button class="timer-btn stop" onclick="stopPadTimer()">Stop</button>
+                    </div>
+                </div>
+
+                <!-- Activity Planner -->
+                <h3 style="margin: 20px 0; font-size: 18px;">📅 What's your plan today?</h3>
+                <div class="activity-grid">
+                    <div class="activity-option" onclick="selectActivity('home', this)" data-activity="home">
+                        <div class="activity-icon">🏠</div>
+                        <div class="activity-label">Staying Home</div>
+                    </div>
+                    <div class="activity-option" onclick="selectActivity('school', this)" data-activity="school">
+                        <div class="activity-icon">📚</div>
+                        <div class="activity-label">School/College</div>
+                    </div>
+                    <div class="activity-option" onclick="selectActivity('travel', this)" data-activity="travel">
+                        <div class="activity-icon">🚗</div>
+                        <div class="activity-label">Traveling</div>
+                    </div>
+                    <div class="activity-option" onclick="selectActivity('work', this)" data-activity="work">
+                        <div class="activity-icon">💼</div>
+                        <div class="activity-label">Work/Office</div>
+                    </div>
+                </div>
+
+                <!-- Packing List -->
+                <div class="packing-list" id="packingList">
+                    <div class="packing-title">🎒 Don't forget to pack:</div>
+                    <div id="packingItems">
+                        <!-- Items will be generated based on activity -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cheer Up Screen -->
+        <div class="screen" id="cheerUpScreen">
+            <div class="screen-header" style="background: linear-gradient(135deg, #FFECD2 0%, #FCB69F 100%);">
+                <h2 style="color: #FF6B6B;">💝 Cheer Up Zone</h2>
+                <p style="color: #666;">Tap the card for positivity!</p>
+                <button class="back-btn" onclick="closeScreen('cheerUpScreen')">← Back</button>
+            </div>
+            <div class="flashcard-container" onclick="nextCard()">
+                <div class="card-counter" id="cardCounter">1 / 20</div>
+                <div class="flashcard" id="flashcard">
+                    <div class="card-emoji" id="cardEmoji">🌟</div>
+                    <div class="card-title" id="cardTitle">You're Amazing!</div>
+                    <div class="card-message" id="cardMessage">
+                        Your strength during this time is incredible. Remember, your body is doing something amazing and natural. You're a warrior!
+                    </div>
+                    <div class="card-footer" id="cardFooter">With love, Sister 💖</div>
+                </div>
+                <div class="tap-hint">👆 Tap for more!</div>
+            </div>
+        </div>
+
+        <!-- Education Screen -->
+        <div class="screen" id="educationScreen">
+            <div class="screen-header" style="background: var(--secondary-gradient);">
+                <h2>📚 Learn & Grow</h2>
+                <p>Knowledge is power</p>
+                <button class="back-btn" onclick="closeScreen('educationScreen')">← Back</button>
+            </div>
+            <div class="screen-content">
+                <div class="myth-card">
+                    <div class="myth-title">
+                        <span>💡</span>
+                        <span>Myth Buster of the Day</span>
+                    </div>
+                    <div class="myth-content">
+                        <p><span class="myth-label">Myth:</span> You can't exercise during periods.</p>
+                        <p><span class="truth-label">Truth:</span> Light exercise like yoga or walking can actually help reduce cramps and improve your mood! Listen to your body and do what feels comfortable.</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions" style="margin-top: 20px;">
+                    <div class="action-card" onclick="showEducationTopic('basics')">
+                        <div class="action-icon">📖</div>
+                        <div class="action-label">Period Basics</div>
+                    </div>
+                    <div class="action-card" onclick="showEducationTopic('science')">
+                        <div class="action-icon">🔬</div>
+                        <div class="action-label">Cycle Science</div>
+                    </div>
+                    <div class="action-card" onclick="showEducationTopic('nutrition')">
+                        <div class="action-icon">🥗</div>
+                        <div class="action-label">Nutrition Tips</div>
+                    </div>
+                    <div class="action-card" onclick="showEducationTopic('products')">
+                        <div class="action-icon">🩸</div>
+                        <div class="action-label">Product Guide</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="setActiveNav(this, 'home')">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Home</div>
+            </div>
+            <div class="nav-item" onclick="setActiveNav(this, 'calendar')">
+                <div class="nav-icon">📅</div>
+                <div class="nav-label">Calendar</div>
+            </div>
+            <div class="nav-item" onclick="setActiveNav(this, 'care')">
+                <div class="nav-icon">💝</div>
+                <div class="nav-label">Self-Care</div>
+            </div>
+            <div class="nav-item" onclick="setActiveNav(this, 'profile')">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profile</div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <button class="close-notification" onclick="closeNotification()">×</button>
+        <div class="notification-title" id="notificationTitle">Welcome!</div>
+        <div class="notification-message" id="notificationMessage">Your period starts in 3 days</div>
+    </div>
+
+    <script>
+        // Initialize App
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                initializeApp();
+            }, 2000);
+        };
+
+        // App State
+        let appState = {
+            periodStartDate: null,
+            cycleLength: 28,
+            periodLength: 5,
+            lastPeriod: null,
+            waterGlasses: 0,
+            currentCardIndex: 0,
+            padTimerInterval: null,
+            padTimeRemaining: 10800, // 3 hours in seconds
+            selectedActivity: null,
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear()
+        };
+
+        // Initialize
+        function initializeApp() {
+            loadAppState();
+            updatePeriodCountdown();
+            generateCalendar();
+            initializeWaterTracker();
+            showNotification('Welcome back! 💝', 'Your period starts in 3 days. Let\'s prepare together!');
+        }
+
+        // Load/Save State
+        function loadAppState() {
+            const saved = localStorage.getItem('sisterAppState');
+            if (saved) {
+                appState = { ...appState, ...JSON.parse(saved) };
+            } else {
+                // Set default period start date (3 days from now)
+                const today = new Date();
+                appState.periodStartDate = new Date(today.getTime() + (3 * 24 * 60 * 60 * 1000));
+                saveAppState();
+            }
+        }
+
+        function saveAppState() {
+            localStorage.setItem('sisterAppState', JSON.stringify(appState));
+        }
+
+        // Period Countdown
+        function updatePeriodCountdown() {
+            const now = new Date();
+            const periodStart = new Date(appState.periodStartDate || now);
+            const timeDiff = periodStart - now;
+            const daysUntil = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('countdownDays').textContent = 
+                daysUntil > 0 ? `${daysUntil} day${daysUntil !== 1 ? 's' : ''}` : 'Today!';
+            
+            const options = { month: 'long', day: 'numeric' };
+            document.getElementById('expectedDate').textContent = 
+                periodStart.toLocaleDateString('en-US', options);
+        }
+
+        // Calendar Functions
+        function generateCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"];
+            
+            document.getElementById('currentMonth').textContent = 
+                `${monthNames[appState.currentMonth]} ${appState.currentYear}`;
+            
+            grid.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            dayHeaders.forEach(day => {
+                const header = document.createElement('div');
+                header.className = 'cal-day-header';
+                header.textContent = day;
+                grid.appendChild(header);
+            });
+            
+            // Get first day and days in month
+            const firstDay = new Date(appState.currentYear, appState.currentMonth, 1).getDay();
+            const daysInMonth = new Date(appState.currentYear, appState.currentMonth + 1, 0).getDate();
+            
+            // Add empty cells
+            for (let i = 0; i < firstDay; i++) {
+                grid.appendChild(document.createElement('div'));
+            }
+            
+            // Add days
+            const today = new Date();
+            const periodStart = new Date(appState.periodStartDate);
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'cal-day';
+                dayEl.textContent = day;
+                
+                const currentDate = new Date(appState.currentYear, appState.currentMonth, day);
+                
+                // Today
+                if (currentDate.toDateString() === today.toDateString()) {
+                    dayEl.classList.add('today');
+                }
+                
+                // Period days
+                const daysDiff = Math.floor((currentDate - periodStart) / (1000 * 60 * 60 * 24));
+                if (daysDiff >= 0 && daysDiff < appState.periodLength) {
+                    dayEl.classList.add('period');
+                }
+                
+                // Ovulation (around day 14 of cycle)
+                if (daysDiff === 14) {
+                    dayEl.classList.add('ovulation');
+                }
+                
+                // Fertile window (days 10-15)
+                if (daysDiff >= 10 && daysDiff <= 15) {
+                    dayEl.classList.add('fertile');
+                }
+                
+                dayEl.onclick = () => selectDate(day);
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function previousMonth() {
+            appState.currentMonth--;
+            if (appState.currentMonth < 0) {
+                appState.currentMonth = 11;
+                appState.currentYear--;
+            }
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            appState.currentMonth++;
+            if (appState.currentMonth > 11) {
+                appState.currentMonth = 0;
+                appState.currentYear++;
+            }
+            generateCalendar();
+        }
+
+        function selectDate(day) {
+            document.querySelectorAll('.cal-day').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            const selectedDate = new Date(appState.currentYear, appState.currentMonth, day);
+            showNotification('Date Selected', `You selected ${selectedDate.toLocaleDateString()}`);
+        }
+
+        // Screen Navigation
+        function openSelfCare() {
+            document.getElementById('selfCareScreen').classList.add('active');
+        }
+
+        function openReminders() {
+            document.getElementById('remindersScreen').classList.add('active');
+        }
+
+        function openCheerUp() {
+            document.getElementById('cheerUpScreen').classList.add('active');
+            showCard(0);
+        }
+
+        function openEducation() {
+            document.getElementById('educationScreen').classList.add('active');
+        }
+
+        function closeScreen(screenId) {
+            document.getElementById(screenId).classList.remove('active');
+        }
+
+        // Water Tracker
+        function initializeWaterTracker() {
+            const grid = document.getElementById('waterGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+            for (let i = 0; i < 8; i++) {
+                const glass = document.createElement('div');
+                glass.className = 'water-glass';
+                glass.innerHTML = '<span>💧</span>';
+                glass.onclick = () => toggleWater(i);
+                glass.id = `glass-${i}`;
+                grid.appendChild(glass);
+            }
+            updateWaterProgress();
+        }
+
+        function toggleWater(index) {
+            const glass = document.getElementById(`glass-${index}`);
+            if (!glass) return;
+            
+            if (index === appState.waterGlasses) {
+                glass.classList.add('filled');
+                appState.waterGlasses++;
+            } else if (index === appState.waterGlasses - 1) {
+                glass.classList.remove('filled');
+                appState.waterGlasses--;
+            }
+            
+            updateWaterProgress();
+            saveAppState();
+            
+            if (appState.waterGlasses === 8) {
+                showNotification('Amazing! 🎉', 'You\'ve reached your daily water goal!');
+            }
+        }
+
+        function updateWaterProgress() {
+            const count = document.getElementById('waterCount');
+            const message = document.getElementById('waterMessage');
+            
+            if (count) {
+                count.textContent = `${appState.waterGlasses}/8 glasses`;
+            }
+            
+            if (message) {
+                if (appState.waterGlasses < 4) {
+                    message.textContent = 'Keep going! Hydration helps reduce cramps 💪';
+                } else if (appState.waterGlasses < 8) {
+                    message.textContent = 'You\'re doing great! Almost there! 🌟';
+                } else {
+                    message.textContent = 'Perfect! You\'re fully hydrated! 🎉';
+                }
+            }
+        }
+
+        // Pad Timer
+        function startPadTimer() {
+            if (appState.padTimerInterval) return;
+            
+            appState.padTimerInterval = setInterval(() => {
+                appState.padTimeRemaining--;
+                updatePadTimer();
+                
+                if (appState.padTimeRemaining === 1800) { // 30 minutes
+                    showNotification('Pad Change Soon ⏰', 'Time to change your pad in 30 minutes!');
+                } else if (appState.padTimeRemaining === 0) {
+                    showNotification('Time to Change! 🩸', 'It\'s been 3 hours - time for a fresh pad!');
+                    stopPadTimer();
+                }
+            }, 1000);
+            
+            showNotification('Timer Started ⏰', 'I\'ll remind you to change your pad in 3 hours!');
+        }
+
+        function stopPadTimer() {
+            clearInterval(appState.padTimerInterval);
+            appState.padTimerInterval = null;
+            appState.padTimeRemaining = 10800;
+            updatePadTimer();
+        }
+
+        function updatePadTimer() {
+            const hours = Math.floor(appState.padTimeRemaining / 3600);
+            const minutes = Math.floor((appState.padTimeRemaining % 3600) / 60);
+            const seconds = appState.padTimeRemaining % 60;
+            
+            const display = document.getElementById('padTimer');
+            if (display) {
+                display.textContent = 
+                    `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+        }
+
+        // Activity Planner
+        function selectActivity(activity, element) {
+            document.querySelectorAll('.activity-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            appState.selectedActivity = activity;
+            
+            const packingList = document.getElementById('packingList');
+            const packingItems = document.getElementById('packingItems');
+            
+            const items = {
+                home: [
+                    '🩸 Keep pads handy',
+                    '🛀 Hot water bottle ready',
+                    '☕ Herbal tea stock',
+                    '🛏️ Comfy clothes'
+                ],
+                school: [
+                    '🩸 Extra pads (4-5)',
+                    '💊 Pain relief medicine',
+                    '🍫 Dark chocolate',
+                    '💧 Water bottle',
+                    '👝 Small pouch',
+                    '👕 Extra underwear'
+                ],
+                travel: [
+                    '🩸 Extra pads (6-7)',
+                    '💊 Medicine kit',
+                    '🍫 Snacks',
+                    '💧 Large water bottle',
+                    '🗑️ Disposal bags',
+                    '🧻 Wet wipes',
+                    '👕 Change of clothes'
+                ],
+                work: [
+                    '🩸 Day\'s supply of pads',
+                    '💊 Pain relief',
+                    '🍫 Energy snacks',
+                    '💧 Water bottle',
+                    '👜 Discreet pouch',
+                    '☕ Herbal tea bags'
+                ]
+            };
+            
+            packingItems.innerHTML = '';
+            items[activity].forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'packing-item';
+                div.innerHTML = `
+                    <input type="checkbox" class="packing-checkbox">
+                    <span class="packing-text">${item}</span>
+                `;
+                packingItems.appendChild(div);
+            });
+            
+            packingList.classList.add('show');
+            showNotification('Great Choice! 🎒', `Perfect packing list for ${activity} ready!`);
+        }
+
+        // Flashcards
+        const flashcards = [
+            {
+                emoji: '🌟',
+                title: 'You\'re Amazing!',
+                message: 'Your strength during this time is incredible. Remember, your body is doing something amazing and natural. You\'re a warrior!',
+                footer: 'With love, Sister 💖'
+            },
+            {
+                emoji: '🦋',
+                title: 'Beautiful Transformation',
+                message: 'Just like a butterfly, you\'re going through a natural cycle. Every month, your body shows its incredible ability.',
+                footer: 'You\'re magical ✨'
+            },
+            {
+                emoji: '💪',
+                title: 'Strength in You',
+                message: 'Did you know? You can handle 90% more pain during your period. That makes you literally superhuman!',
+                footer: 'Power girl! 💥'
+            },
+            {
+                emoji: '🌈',
+                title: 'After Every Storm',
+                message: 'These few days might be tough, but remember - rainbows come after rain. Bright days ahead!',
+                footer: 'Keep shining 🌞'
+            },
+            {
+                emoji: '🎨',
+                title: 'Creative Genius',
+                message: 'Fun fact: Many women report increased creativity during periods. Time to start that art project!',
+                footer: 'Artist at heart 🎭'
+            },
+            {
+                emoji: '🧘‍♀️',
+                title: 'Listen to Your Body',
+                message: 'Your body is asking for rest and care. It\'s not weakness - it\'s wisdom. Honor what you need.',
+                footer: 'Self-care queen 👑'
+            },
+            {
+                emoji: '🍫',
+                title: 'Chocolate Science!',
+                message: 'Craving chocolate? Dark chocolate has magnesium which helps with cramps. Science supports your cravings!',
+                footer: 'Smart cookie 🍪'
+            },
+            {
+                emoji: '💖',
+                title: 'You Are Loved',
+                message: 'On your hardest days, remember: You are loved, valued, and important. Your feelings are valid.',
+                footer: 'Always here 🤗'
+            },
+            {
+                emoji: '🌸',
+                title: 'Blooming Beauty',
+                message: 'Like a flower that blooms in cycles, you\'re perfect in every phase of your journey.',
+                footer: 'Bloom baby 🌺'
+            },
+            {
+                emoji: '🎯',
+                title: 'Fun Period Fact',
+                message: 'You\'re joining 1.9 billion people worldwide who menstruate! You\'re part of an amazing community.',
+                footer: 'Never alone 👭'
+            },
+            {
+                emoji: '🌙',
+                title: 'Moon Sister',
+                message: 'Ancient cultures honored menstruation as a connection to the moon. You\'re connected to the universe!',
+                footer: 'Cosmic queen 🌌'
+            },
+            {
+                emoji: '🏆',
+                title: 'Champion Mode',
+                message: 'Olympic athletes win gold medals on their periods. If they can do that, you can conquer today!',
+                footer: 'Gold medalist 🥇'
+            },
+            {
+                emoji: '🦸‍♀️',
+                title: 'Superhero Status',
+                message: 'Your body can literally create life. Even when not, it practices monthly. That\'s a superpower!',
+                footer: 'Real superhero 💫'
+            },
+            {
+                emoji: '📚',
+                title: 'History Queen',
+                message: 'Cleopatra, Joan of Arc, Marie Curie - all had periods and changed the world. Amazing company!',
+                footer: 'Making history 📖'
+            },
+            {
+                emoji: '🍕',
+                title: 'Comfort Food Love',
+                message: 'Want pizza? Have pizza! Nurturing yourself with comfort food is an act of self-love.',
+                footer: 'Treat yourself 🍰'
+            },
+            {
+                emoji: '💝',
+                title: 'Gentle Reminder',
+                message: 'Rest is not laziness. Taking care of yourself IS being productive. You\'re doing great!',
+                footer: 'Rest warrior 😴'
+            },
+            {
+                emoji: '🌻',
+                title: 'Sunshine Soul',
+                message: 'Even sunflowers close at night to rest. You\'re allowed to recharge your beautiful energy.',
+                footer: 'Sunshine girl ☀️'
+            },
+            {
+                emoji: '🎵',
+                title: 'Dance It Out',
+                message: 'Light movement can help with cramps! Put on your favorite song and have a gentle dance party.',
+                footer: 'Dancing queen 💃'
+            },
+            {
+                emoji: '⭐',
+                title: 'Star Status',
+                message: 'You\'ve made it through every period before - that\'s a 100% success rate! You\'ve got this!',
+                footer: 'Unstoppable ⭐'
+            },
+            {
+                emoji: '💭',
+                title: 'Perfect As You Are',
+                message: 'You don\'t need to hide your period. Being real about your needs is brave and beautiful.',
+                footer: 'Authentically you 💜'
+            }
+        ];
+
+        function showCard(index) {
+            const card = flashcards[index];
+            document.getElementById('cardEmoji').textContent = card.emoji;
+            document.getElementById('cardTitle').textContent = card.title;
+            document.getElementById('cardMessage').textContent = card.message;
+            document.getElementById('cardFooter').textContent = card.footer;
+            document.getElementById('cardCounter').textContent = `${index + 1} / ${flashcards.length}`;
+        }
+
+        function nextCard() {
+            appState.currentCardIndex = (appState.currentCardIndex + 1) % flashcards.length;
+            showCard(appState.currentCardIndex);
+            
+            if (appState.currentCardIndex === 0) {
+                showNotification('You did it! 🎉', 'You\'ve seen all the cards. Feeling better?');
+            }
+        }
+
+        // Tips
+        function showTip(type) {
+            const tips = {
+                hydration: 'Drink warm water with lemon in the morning. Coconut water helps with electrolytes. Avoid too much caffeine!',
+                food: 'Try: Dark chocolate (70%+), bananas, leafy greens, nuts, whole grains. Avoid: excess salt, processed foods.',
+                cramps: 'Apply heat for 15-20 mins, try child\'s pose yoga, massage with lavender oil, deep breathing exercises.',
+                rest: 'Aim for 8-9 hours sleep, take 20-minute naps, use a heating pad, try meditation before bed.'
+            };
+            
+            showNotification('💡 Pro Tip', tips[type]);
+        }
+
+        // Education Topics
+        function showEducationTopic(topic) {
+            const topics = {
+                basics: 'A typical cycle is 21-35 days. Periods usually last 3-7 days. It\'s normal to use 3-6 pads per day.',
+                science: 'Your cycle has 4 phases: Menstruation, Follicular, Ovulation, and Luteal. Each has unique characteristics!',
+                nutrition: 'Iron-rich foods help replace lost blood. Vitamin B6 reduces mood swings. Calcium reduces cramps.',
+                products: 'Pads: Change every 3-4 hours. Tampons: Never leave in for more than 8 hours. Try what feels comfortable!'
+            };
+            
+            showNotification('📚 Learn & Grow', topics[topic]);
+        }
+
+        // Preparation Checklist
+        function showPrepChecklist() {
+            const checklist = `
+                ✅ Stock up on pads/tampons
+                ✅ Get pain relief medicine
+                ✅ Buy dark chocolate
+                ✅ Prepare comfy clothes
+                ✅ Download favorite movies
+                ✅ Prep hot water bottle
+                ✅ Stock herbal tea
+            `;
+            showNotification('🎒 Preparation Checklist', checklist);
+        }
+
+        // Navigation
+        function setActiveNav(element, page) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            element.classList.add('active');
+            
+            // Handle navigation
+            switch(page) {
+                case 'home':
+                    // Already on home
+                    break;
+                case 'calendar':
+                    // Scroll to calendar
+                    document.querySelector('.calendar-section').scrollIntoView({ behavior: 'smooth' });
+                    break;
+                case 'care':
+                    openSelfCare();
+                    break;
+                case 'profile':
+                    showNotification('Profile', 'Profile settings coming soon! 👤');
+                    break;
+            }
+        }
+
+        // Notifications
+        function showNotification(title, message) {
+            const notification = document.getElementById('notification');
+            document.getElementById('notificationTitle').textContent = title;
+            document.getElementById('notificationMessage').textContent = message;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                closeNotification();
+            }, 4000);
+        }
+
+        function closeNotification() {
+            document.getElementById('notification').classList.remove('show');
+        }
+
+        // Auto-save on important actions
+        document.addEventListener('click', () => {
+            saveAppState();
+        });
+
+        // Reset water tracker daily
+        function resetDailyTrackers() {
+            const lastReset = localStorage.getItem('lastReset');
+            const today = new Date().toDateString();
+            
+            if (lastReset !== today) {
+                appState.waterGlasses = 0;
+                localStorage.setItem('lastReset', today);
+                saveAppState();
+                initializeWaterTracker();
+            }
+        }
+
+        // Check daily reset
+        setInterval(resetDailyTrackers, 60000); // Check every minute
+        resetDailyTrackers();
+    </script>
+</body>
+</html>
